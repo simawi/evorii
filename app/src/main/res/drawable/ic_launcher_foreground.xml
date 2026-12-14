@@ -1,0 +1,11 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Two interlocking arcs forming a heart: connection + continuity -->
+    <path android:fillColor="#E8C87E"
+        android:pathData="M54,82 C30,64 22,50 22,38 C22,27 30,20 40,20 C47,20 52,24 54,29 C56,24 61,20 68,20 C78,20 86,27 86,38 C86,50 78,64 54,82 Z" />
+    <path android:fillColor="#8B6FD8"
+        android:pathData="M54,82 C66,72 74,63 78,54 L66,54 C63,62 59,69 54,74 Z" />
+    <path android:fillColor="#F5E3B3"
+        android:pathData="M54,12 L60,19 L54,26 L48,19 Z" />
+</vector>
