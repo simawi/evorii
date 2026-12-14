@@ -3,6 +3,7 @@ package com.moaz.evorii.presentation
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -57,11 +58,11 @@ private fun UiState.t(ar: String, en: String) = if (arabic) ar else en
 
 @Composable
 fun Logo(size: Int = 96) {
-    Box(
-        Modifier.size(size.dp).clip(CircleShape)
-            .background(Brush.linearGradient(listOf(Navy, Violet))),
-        contentAlignment = Alignment.Center
-    ) { Text("💛", fontSize = (size / 2).sp) }
+    // Official symbol, cropped from Moaz's logo exactly as sent.
+    BrandImage(
+        "evorii_symbol.b64",
+        Modifier.size(size.dp).clip(RoundedCornerShape((size / 4).dp))
+    )
 }
 
 @Composable
@@ -86,9 +87,12 @@ fun WelcomeScreen(vm: EvoriiViewModel, s: UiState) {
             TextButton(onClick = { vm.toggleLang() }) { Text(if (s.arabic) "English" else "العربية") }
             TextButton(onClick = { vm.toggleDark() }) { Text(if (s.dark) "☀" else "☾") }
         }
-        Logo(110)
+        // Official full logo, exactly as sent by Moaz.
+        BrandImage(
+            "evorii_logo.b64",
+            Modifier.fillMaxWidth().aspectRatio(1.5f).clip(RoundedCornerShape(24.dp))
+        )
         Spacer(Modifier.height(16.dp))
-        Text("EVORII", fontSize = 44.sp, fontWeight = FontWeight.Bold, color = Champagne)
         Text(s.t("إيفوري — منصة عالمية للزواج الجاد", "Meaningful connections. One shared future."),
             textAlign = TextAlign.Center, style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(8.dp))
