@@ -16,7 +16,7 @@ data class UiState(
     val dark: Boolean = true,
     val signedIn: Boolean = false,
     // sign-up fields
-    val name: String = "", val email: String = "", val password: String = "",
+    val name: String = "", val email: String = "", val password: String = "", val confirmPassword: String = "",
     val age: String = "", val country: String = "السودان", val job: String = "",
     val bio: String = "", val partnerAge: String = "22-32", val partnerCountry: String = "الكل",
     val myInterests: Set<String> = setOf("سفر", "تقنية"),

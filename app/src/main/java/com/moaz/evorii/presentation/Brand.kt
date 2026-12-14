@@ -12,9 +12,9 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 
 /**
- * Official EVORII brand images, exactly as sent by Moaz on 2026-12-14:
- * the full logo, the symbol cropped from it, and the EVORII wordmark.
- * They are stored as base64 text assets because the GitHub connector
+ * Official EVORII full logo, exactly as sent by Moaz on 2026-12-14.
+ * Shown on the welcome/interface screen only, not on inner screens.
+ * Stored as a base64 text asset because the GitHub connector
  * pushes UTF-8 files only, not binary images. Do not redraw them.
  */
 @Composable

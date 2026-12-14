@@ -43,6 +43,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -56,14 +58,8 @@ import com.moaz.evorii.ui.Violet
 
 private fun UiState.t(ar: String, en: String) = if (arabic) ar else en
 
-@Composable
-fun Logo(size: Int = 96) {
-    // Official symbol, cropped from Moaz's logo exactly as sent.
-    BrandImage(
-        "evorii_symbol.b64",
-        Modifier.size(size.dp).clip(RoundedCornerShape((size / 4).dp))
-    )
-}
+private fun isValidEmail(email: String): Boolean =
+    Regex("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$").matches(email.trim())
 
 @Composable
 private fun TopBar(vm: EvoriiViewModel, s: UiState, title: String) {
@@ -119,22 +115,27 @@ fun SignInScreen(vm: EvoriiViewModel, s: UiState) {
     var error by remember { mutableStateOf<String?>(null) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
-        Logo(72); Spacer(Modifier.height(12.dp))
         Text(s.t("أهلاً بعودتك", "Welcome back"), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(24.dp))
-        OutlinedTextField(email, { email = it }, label = { Text(s.t("البريد الإلكتروني", "Email")) },
-            modifier = Modifier.fillMaxWidth(), singleLine = true)
+        OutlinedTextField(email, { email = it.trim() }, label = { Text(s.t("البريد الإلكتروني", "Email")) },
+            modifier = Modifier.fillMaxWidth(), singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email))
         Spacer(Modifier.height(12.dp))
         OutlinedTextField(pass, { pass = it }, label = { Text(s.t("كلمة المرور", "Password")) },
             modifier = Modifier.fillMaxWidth(), singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
             visualTransformation = PasswordVisualTransformation())
+        Spacer(Modifier.height(8.dp))
+        Text(s.t("الدخول بالإيميل فقط • نسخة تجريبية محلية، لا حساب حقيقي بعد",
+            "Email sign-in only • Local demo, no real account yet"),
+            color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         error?.let { Spacer(Modifier.height(8.dp)); Text(it, color = MaterialTheme.colorScheme.error) }
         Spacer(Modifier.height(20.dp))
         Button(onClick = {
-            if (!email.contains("@") || pass.length < 6) {
+            if (!isValidEmail(email) || pass.length < 6) {
                 error = s.t("أدخل بريداً صحيحاً وكلمة مرور 6 أحرف على الأقل (تجريبي)",
                     "Enter a valid email and 6+ character password (demo)")
-            } else { vm.update { it.copy(email = email) }; vm.finishSignUp(s.arabic) }
+            } else { vm.update { it.copy(email = email.trim().lowercase()) }; vm.finishSignUp(s.arabic) }
         }, Modifier.fillMaxWidth().height(52.dp)) { Text(s.t("دخول", "Sign In")) }
         TextButton(onClick = { vm.toast(s.t("رابط الاستعادة سيصل لبريدك عند ربط Firebase",
             "Reset link will work once Firebase is connected")) }) {
@@ -164,10 +165,26 @@ fun SignUpScreen(vm: EvoriiViewModel, s: UiState) {
         when (s.signUpStep) {
             0 -> {
                 Field(s.t("الاسم", "Name"), s.name) { v -> vm.update { it.copy(name = v) } }
-                Field(s.t("البريد أو الهاتف", "Email or phone"), s.email) { v -> vm.update { it.copy(email = v) } }
+                OutlinedTextField(s.email, { v -> vm.update { it.copy(email = v.trim()) } },
+                    label = { Text(s.t("البريد الإلكتروني", "Email")) }, modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email))
+                Spacer(Modifier.height(12.dp))
                 OutlinedTextField(s.password, { v -> vm.update { it.copy(password = v) } },
-                    label = { Text(s.t("كلمة المرور", "Password")) }, modifier = Modifier.fillMaxWidth(),
-                    singleLine = true, visualTransformation = PasswordVisualTransformation())
+                    label = { Text(s.t("كلمة المرور (6 أحرف على الأقل)", "Password (6+ characters)")) },
+                    modifier = Modifier.fillMaxWidth(), singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    visualTransformation = PasswordVisualTransformation())
+                Spacer(Modifier.height(12.dp))
+                OutlinedTextField(s.confirmPassword, { v -> vm.update { it.copy(confirmPassword = v) } },
+                    label = { Text(s.t("تأكيد كلمة المرور", "Confirm password")) },
+                    modifier = Modifier.fillMaxWidth(), singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    visualTransformation = PasswordVisualTransformation())
+                Spacer(Modifier.height(8.dp))
+                Text(s.t("التسجيل بالإيميل فقط • نسخة تجريبية محلية، لا حساب حقيقي بعد",
+                    "Email registration only • Local demo, no real account yet"),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(12.dp))
                 Field(s.t("العمر (18+)", "Age (18+)"), s.age) { v -> vm.update { it.copy(age = v.filter { c -> c.isDigit() }) } }
             }
@@ -219,9 +236,18 @@ fun SignUpScreen(vm: EvoriiViewModel, s: UiState) {
                 Modifier.weight(1f).height(52.dp)) { Text(s.t("السابق", "Back")) }
             Button(onClick = {
                 if (s.signUpStep < 3) {
-                    if (s.signUpStep == 0 && (s.name.isBlank() || (s.age.toIntOrNull() ?: 0) < 18)) {
-                        vm.toast(s.t("أدخل الاسم وعمراً 18 أو أكثر", "Enter your name and age 18+"))
-                    } else vm.update { it.copy(signUpStep = it.signUpStep + 1) }
+                    val basicError = when {
+                        s.name.isBlank() -> s.t("أدخل الاسم", "Enter your name")
+                        !isValidEmail(s.email) -> s.t("أدخل بريداً إلكترونياً صحيحاً", "Enter a valid email address")
+                        s.password.length < 6 -> s.t("كلمة المرور 6 أحرف على الأقل", "Password must be 6+ characters")
+                        s.password != s.confirmPassword -> s.t("كلمتا المرور غير متطابقتين", "Passwords do not match")
+                        (s.age.toIntOrNull() ?: 0) < 18 -> s.t("العمر لازم يكون 18 أو أكثر", "Age must be 18 or over")
+                        else -> null
+                    }
+                    if (s.signUpStep == 0 && basicError != null) vm.toast(basicError)
+                    else vm.update { it.copy(email = it.email.trim().lowercase(), signUpStep = it.signUpStep + 1) }
+                } else if (basicError != null) {
+                    vm.update { it.copy(signUpStep = 0) }; vm.toast(basicError)
                 } else vm.finishSignUp(s.arabic)
             }, Modifier.weight(1f).height(52.dp)) {
                 Text(if (s.signUpStep < 3) s.t("التالي", "Next") else s.t("ابدأ الاكتشاف 💛", "Start discovering 💛"))
@@ -439,7 +465,12 @@ fun MyProfileScreen(vm: EvoriiViewModel, s: UiState) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
         TopBar(vm, s, s.t("ملفي", "My profile"))
         Column(Modifier.padding(horizontal = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Logo(88); Spacer(Modifier.height(10.dp))
+            Box(Modifier.size(88.dp).clip(CircleShape).background(Champagne),
+                contentAlignment = Alignment.Center) {
+                Text(s.name.trim().firstOrNull()?.uppercase() ?: "E",
+                    fontSize = 36.sp, fontWeight = FontWeight.Bold, color = Navy)
+            }
+            Spacer(Modifier.height(10.dp))
             Text(s.name.ifBlank { s.t("عضو EVORII", "EVORII member") },
                 style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             Text("${s.country} • ${s.job.ifBlank { s.t("بدون عمل مذكور", "No job listed") }}",
