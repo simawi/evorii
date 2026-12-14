@@ -235,15 +235,15 @@ fun SignUpScreen(vm: EvoriiViewModel, s: UiState) {
                 onClick = { vm.update { it.copy(signUpStep = it.signUpStep - 1) } },
                 Modifier.weight(1f).height(52.dp)) { Text(s.t("السابق", "Back")) }
             Button(onClick = {
-                if (s.signUpStep < 3) {
-                    val basicError = when {
+                val basicError = when {
                         s.name.isBlank() -> s.t("أدخل الاسم", "Enter your name")
                         !isValidEmail(s.email) -> s.t("أدخل بريداً إلكترونياً صحيحاً", "Enter a valid email address")
                         s.password.length < 6 -> s.t("كلمة المرور 6 أحرف على الأقل", "Password must be 6+ characters")
                         s.password != s.confirmPassword -> s.t("كلمتا المرور غير متطابقتين", "Passwords do not match")
                         (s.age.toIntOrNull() ?: 0) < 18 -> s.t("العمر لازم يكون 18 أو أكثر", "Age must be 18 or over")
-                        else -> null
-                    }
+                    else -> null
+                }
+                if (s.signUpStep < 3) {
                     if (s.signUpStep == 0 && basicError != null) vm.toast(basicError)
                     else vm.update { it.copy(email = it.email.trim().lowercase(), signUpStep = it.signUpStep + 1) }
                 } else if (basicError != null) {
