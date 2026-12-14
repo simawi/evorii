@@ -11,8 +11,8 @@ android {
         applicationId = "com.moaz.evorii"
         minSdk = 24
         targetSdk = 34
-        versionCode = 4
-        versionName = "0.1.3"
+        versionCode = 5
+        versionName = "0.1.4"
     }
     buildTypes { release { isMinifyEnabled = false } }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
@@ -22,7 +22,7 @@ android {
         getByName("main") {
             // Launcher icon decoded at build time from Moaz's official symbol (base64 text asset,
             // because the GitHub connector pushes UTF-8 files only, not binary images).
-            res.srcDir(layout.buildDirectory.dir("generated/evoriiIcon/res"))
+            res.srcDir(layout.buildDirectory.dir("generated/evoriiIcon/res").get().asFile)
         }
     }
     composeOptions { kotlinCompilerExtensionVersion = "1.5.14" }
@@ -52,3 +52,13 @@ val generateLauncherIcon by tasks.registering {
     }
 }
 tasks.named("preBuild") { dependsOn(generateLauncherIcon) }
+// Resource merging reads the generated icon dir, so declare the dependency
+// explicitly (Gradle implicit-dependency validation otherwise fails the build).
+tasks.configureEach {
+    if ((name.startsWith("merge") && name.endsWith("Resources")) ||
+        name.startsWith("process") && name.endsWith("Resources") ||
+        name.startsWith("package")
+    ) {
+        dependsOn(generateLauncherIcon)
+    }
+}
